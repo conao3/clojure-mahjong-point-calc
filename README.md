@@ -6,7 +6,7 @@
 
 <p align="center"><a href="#features">Features</a> | <a href="#getting-started">Getting Started</a> | <a href="#usage">Usage</a> | <a href="#license">License</a></p>
 
-<h1 align="center">mahjong-point-calc</h1>
+<h1>mahjong-point-calc</h1>
 
 A Clojure application for calculating Japanese Mahjong (Riichi Mahjong) hand scores. This tool analyzes hand compositions, detects yaku (winning patterns), and computes the corresponding point values.
 
