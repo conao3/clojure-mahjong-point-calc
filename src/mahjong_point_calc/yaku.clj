@@ -207,10 +207,8 @@
                              (keyword (str "6" type-suffix)) 1
                              (keyword (str "7" type-suffix)) 1
                              (keyword (str "8" type-suffix)) 1
-                             (keyword (str "9" type-suffix)) 3}
-               win-tile-num (:number (c.logic/tile-info win-tile))]
-           (and (= tile-counts (update pure-pattern win-tile (fnil inc 0)))
-                (or (= win-tile-num 1) (= win-tile-num 9)))))))
+                             (keyword (str "9" type-suffix)) 3}]
+           (= tile-counts (update pure-pattern win-tile (fnil inc 0)))))))
 
 (mx/defn iipeikou? :- :boolean
   "隣接系列: 一盃口"

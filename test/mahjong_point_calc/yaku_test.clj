@@ -221,6 +221,16 @@
                                                :kotsu [:1m]
                                                :shuntsu [:2m :5m :7m]}))))
 
+(t/deftest junsei-chuurenpoutou?-any-win-tile-test
+  (doseq [n (range 1 10)]
+    (let [win-tile (keyword (str n "m"))
+          compositions (-> (str "1112345678999" n "m") c.logic/parse-tiles c.logic/hand-composition)]
+      (t/testing (str "win on " (name win-tile))
+        (t/is (seq compositions))
+        (doseq [composition compositions]
+          (t/is (true? (c.yaku/junsei-chuurenpoutou? (assoc composition :win-tile win-tile))))
+          (t/is (true? (c.yaku/chuurenpoutou? (assoc composition :win-tile win-tile)))))))))
+
 (t/deftest shousuushii?-test
   (t/is (true? (c.yaku/shousuushii? {:win-tile :5m
                                      :pair :1z
