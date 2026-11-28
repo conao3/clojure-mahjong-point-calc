@@ -203,8 +203,8 @@
                              (keyword (str "8" type-suffix)) 1
                              (keyword (str "9" type-suffix)) 3}
                win-tile-num (:number (c.logic/tile-info win-tile))]
-           (= tile-counts (assoc pure-pattern win-tile (inc (get pure-pattern win-tile))))
-           (or (= win-tile-num 1) (= win-tile-num 9))))))
+           (and (= tile-counts (assoc pure-pattern win-tile (inc (get pure-pattern win-tile))))
+                (or (= win-tile-num 1) (= win-tile-num 9)))))))
 
 (mx/defn iipeikou? :- :boolean
   "隣接系列: 一盃口"

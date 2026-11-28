@@ -1,6 +1,7 @@
 /.cpcache
 /.nrepl-port
-/.clj-kondo
+/.clj-kondo/.cache
 /.lsp
 /.direnv
 /target
+/.clj-kondo/imports/metosin/malli-types-clj

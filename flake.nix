@@ -34,6 +34,7 @@
           };
 
           treefmt = {
+            settings.global.excludes = [ ".clj-kondo/imports/**" ];
             programs.nixfmt.enable = true;
             programs.cljfmt.enable = true;
           };

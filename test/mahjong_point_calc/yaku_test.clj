@@ -218,7 +218,11 @@
   (t/is (false? (c.yaku/junsei-chuurenpoutou? {:win-tile :5m
                                                :pair :5m
                                                :kotsu [[:2m :2m :2m]]
-                                               :shuntsu [[:3m :4m :5m]]}))))
+                                               :shuntsu [[:3m :4m :5m]]})))
+  (t/is (false? (c.yaku/junsei-chuurenpoutou? {:win-tile :9m
+                                               :pair :5m
+                                               :kotsu [[:1m :1m :1m]]
+                                               :shuntsu [[:2m :3m :4m] [:5m :6m :7m] [:7m :8m :9m]]}))))
 
 (t/deftest shousuushii?-test
   (t/is (true? (c.yaku/shousuushii? {:win-tile :5m
