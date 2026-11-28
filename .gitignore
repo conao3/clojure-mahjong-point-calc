@@ -5,3 +5,5 @@
 /.direnv
 /target
 /.clj-kondo/imports/metosin/malli-types-clj
+/.clj-kondo/http-kit
+/.clj-kondo/metosin
