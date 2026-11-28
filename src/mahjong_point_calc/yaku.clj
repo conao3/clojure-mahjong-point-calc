@@ -45,6 +45,12 @@
          (map (fn [inxes]
                 (c.logic/inx->tile (:type inxes) (:number inxes)))))))
 
+(mx/defn ^:private hand-tiles :- [:seqable c.schema/tile]
+  [{:keys [_win-tile pair kotsu shuntsu]} :- hand-composition]
+  (concat [pair pair]
+          (mapcat #(repeat 3 %) kotsu)
+          (mapcat expand-shuntsu shuntsu)))
+
 (mx/defn toitoi? :- :boolean
   "基本系列: 対々和
 1つ以上の刻子があり、順子はない"
@@ -147,15 +153,15 @@
 
 (mx/defn ryuuiisou? :- :boolean
   "全体系列: 緑一色"
-  [{:keys [_win-tile pair kotsu shuntsu]} :- hand-composition]
-  (let [all-tiles (concat [pair] (flatten kotsu) (flatten shuntsu))
+  [composition :- hand-composition]
+  (let [all-tiles (hand-tiles composition)
         green-tiles #{:2s :3s :4s :6s :8s :6z}]
     (every? green-tiles all-tiles)))
 
 (mx/defn chuurenpoutou? :- :boolean
   "全体系列: 九連宝燈"
-  [{:keys [win-tile pair kotsu shuntsu]} :- hand-composition]
-  (let [all-tiles (concat [win-tile pair] (flatten kotsu) (flatten shuntsu))
+  [composition :- hand-composition]
+  (let [all-tiles (hand-tiles composition)
         tile-counts (frequencies all-tiles)
         types (set (map #(:type (c.logic/tile-info %)) all-tiles))]
     (and (= (count types) 1)
@@ -181,8 +187,8 @@
 
 (mx/defn junsei-chuurenpoutou? :- :boolean
   "全体系列: 純正九連宝燈"
-  [{:keys [win-tile pair kotsu shuntsu]} :- hand-composition]
-  (let [all-tiles (concat [win-tile pair] (flatten kotsu) (flatten shuntsu))
+  [{:keys [win-tile] :as composition} :- hand-composition]
+  (let [all-tiles (hand-tiles composition)
         tile-counts (frequencies all-tiles)
         types (set (map #(:type (c.logic/tile-info %)) all-tiles))]
     (and (= (count types) 1)
@@ -203,7 +209,7 @@
                              (keyword (str "8" type-suffix)) 1
                              (keyword (str "9" type-suffix)) 3}
                win-tile-num (:number (c.logic/tile-info win-tile))]
-           (and (= tile-counts (assoc pure-pattern win-tile (inc (get pure-pattern win-tile))))
+           (and (= tile-counts (update pure-pattern win-tile (fnil inc 0)))
                 (or (= win-tile-num 1) (= win-tile-num 9)))))))
 
 (mx/defn iipeikou? :- :boolean
@@ -222,10 +228,7 @@
 (mx/defn sanshoku-doujun? :- :boolean
   "隣接系列: 三色同順"
   [{:keys [_win-tile _pair _kotsu shuntsu]} :- hand-composition]
-  (let [shuntsu-info (map (fn [tiles]
-                            (let [{:keys [number type]} (c.logic/tile-info (first tiles))]
-                              {:number number :type type}))
-                          shuntsu)]
+  (let [shuntsu-info (map c.logic/tile-info shuntsu)]
     (boolean
      (some (fn [num]
              (let [types-with-num (set (map :type
@@ -236,10 +239,7 @@
 (mx/defn sanshoku-doukou? :- :boolean
   "隣接系列: 三色同刻"
   [{:keys [_win-tile _pair kotsu _shuntsu]} :- hand-composition]
-  (let [kotsu-info (map (fn [tiles]
-                          (let [{:keys [number type]} (c.logic/tile-info (first tiles))]
-                            {:number number :type type}))
-                        kotsu)]
+  (let [kotsu-info (map c.logic/tile-info kotsu)]
     (boolean
      (some (fn [num]
              (let [types-with-num (set (map :type
@@ -250,11 +250,11 @@
 (mx/defn ikkitsuukan? :- :boolean
   "隣接系列: 一気通貫"
   [{:keys [_win-tile _pair _kotsu shuntsu]} :- hand-composition]
-  (let [shuntsu-by-type (group-by #(:type (c.logic/tile-info (first %))) shuntsu)]
+  (let [shuntsu-by-type (group-by #(:type (c.logic/tile-info %)) shuntsu)]
     (boolean
      (some (fn [[type tiles]]
              (and (not= type c.schema/tile-type-jihai)
-                  (let [starting-nums (set (map #(:number (c.logic/tile-info (first %))) tiles))]
+                  (let [starting-nums (set (map #(:number (c.logic/tile-info %)) tiles))]
                     (and (contains? starting-nums 1)
                          (contains? starting-nums 4)
                          (contains? starting-nums 7)))))
@@ -263,29 +263,27 @@
 (mx/defn shousuushii? :- :boolean
   "字牌系列: 小四喜"
   [{:keys [_win-tile pair kotsu _shuntsu]} :- hand-composition]
-  (let [all-groups (concat [[pair pair pair]] kotsu)
-        wind-tiles #{:1z :2z :3z :4z}
-        wind-groups (filter #(wind-tiles (first %)) all-groups)]
+  (let [wind-tiles #{:1z :2z :3z :4z}
+        wind-groups (filter wind-tiles (concat [pair] kotsu))]
     (= (count wind-groups) 4)))
 
 (mx/defn daisuushii? :- :boolean
   "字牌系列: 大四喜"
   [{:keys [_win-tile _pair kotsu _shuntsu]} :- hand-composition]
   (let [wind-tiles #{:1z :2z :3z :4z}
-        wind-kotsu (filter #(wind-tiles (first %)) kotsu)]
+        wind-kotsu (filter wind-tiles kotsu)]
     (= (count wind-kotsu) 4)))
 
 (mx/defn shousangen? :- :boolean
   "字牌系列: 小三元"
   [{:keys [_win-tile pair kotsu _shuntsu]} :- hand-composition]
-  (let [all-groups (concat [[pair pair]] kotsu)
-        dragon-tiles #{:5z :6z :7z}
-        dragon-groups (filter #(dragon-tiles (first %)) all-groups)]
+  (let [dragon-tiles #{:5z :6z :7z}
+        dragon-groups (filter dragon-tiles (concat [pair] kotsu))]
     (= (count dragon-groups) 3)))
 
 (mx/defn daisangen? :- :boolean
   "字牌系列: 大三元"
   [{:keys [_win-tile _pair kotsu _shuntsu]} :- hand-composition]
   (let [dragon-tiles #{:5z :6z :7z}
-        dragon-kotsu (filter #(dragon-tiles (first %)) kotsu)]
+        dragon-kotsu (filter dragon-tiles kotsu)]
     (= (count dragon-kotsu) 3)))
