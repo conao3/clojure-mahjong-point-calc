@@ -73,7 +73,7 @@
                                        :win-tile win-tile
                                        :yakuhai? #{:1z :2z :3z :4z :5z :6z :7z})))))
 
-  (t/is (true? (c.yaku/pinfu? {:win-tile :5p
+  (t/is (true? (c.yaku/pinfu? {:win-tile :6p
                                :pair :4s
                                :kotsu []
                                :shuntsu [:2m :6p :3s :1m]
@@ -254,3 +254,19 @@
                                    :pair :1m
                                    :kotsu [:5z :6z :7z :2m]
                                    :shuntsu []}))))
+
+(t/deftest pinfu-wait-test
+  (let [composition {:pair :4z
+                     :kotsu []
+                     :shuntsu [:1m :4p :7s :5m]
+                     :yakuhai? #{:1z :2z :3z :5z :6z :7z}}]
+    (doseq [tile [:1m :4p :6p :9s]]
+      (t/is (true? (c.yaku/pinfu? (assoc composition :win-tile tile))) (str tile)))
+    (doseq [tile [:1p :2m :3m :5p :7s :4z]]
+      (t/is (false? (c.yaku/pinfu? (assoc composition :win-tile tile))) (str tile)))
+    (t/is (false? (c.yaku/pinfu? (assoc composition :win-tile :1m :pair :5z))))))
+
+(t/deftest toitoi-and-ryanpeikou-regressions-test
+  (let [composition {:win-tile :1m :pair :5p :kotsu [] :shuntsu [:1m :1m :1m :1m]}]
+    (t/is (false? (c.yaku/toitoi? composition)))
+    (t/is (true? (c.yaku/ryanpeikou? composition)))))

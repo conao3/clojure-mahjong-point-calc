@@ -34,6 +34,6 @@
 (def pair-tiles [:tuple tile tile])
 
 (def win-hand [:map
-               [:melds [:tuple meld-tiles meld-tiles meld-tiles meld-tiles]
-                :pair pair-tiles
-                :win-tile tile]])
+               [:melds [:tuple meld-tiles meld-tiles meld-tiles meld-tiles]]
+               [:pair pair-tiles]
+               [:win-tile tile]])

@@ -2,15 +2,11 @@
   (:require
    [mahjong-point-calc.schema :as c.schema]
    [mahjong-point-calc.logic :as c.logic]
-   [malli.experimental :as mx]
-   [mahjong-point-calc.util :as c.util]))
+   [malli.experimental :as mx]))
 
 ;; 以下の役は別途確認する
 ;; 基本系列: 三槓子
 ;; 基本系列: 四槓子
-;; 基本系列: 七対子
-;; 全体系列: 国士無双
-;; 全体系列: 国士無双13面待ち
 
 (def hand-composition [:map
                        [:win-tile c.schema/tile]
@@ -55,7 +51,7 @@
   "基本系列: 対々和
 1つ以上の刻子があり、順子はない"
   [{:keys [_win-tile _pair kotsu shuntsu]} :- hand-composition]
-  (and (seq kotsu) (empty? shuntsu)))
+  (and (not (empty? kotsu)) (empty? shuntsu)))
 
 (mx/defn sanankou? :- :boolean
   "基本系列: 三暗刻
@@ -90,12 +86,17 @@
                                                       [:kotsu [:seqable c.schema/tile]]
                                                       [:shuntsu [:seqable c.schema/tile]]
                                                       [:yakuhai? ifn?]]]
-  (let [win-tile-info (-> win-tile c.logic/tile-info)]
+  (let [{win-type :type win-number :number} (c.logic/tile-info win-tile)]
     (and (empty? kotsu)
-         (seq shuntsu)
          (not (yakuhai? pair))
-         ((fn [] (or (->> shuntsu (map c.logic/tile-info) (c.util/any? #(= (:number win-tile-info) (:number %))))
-                     (->> shuntsu (map c.logic/tile-info) (c.util/any? #(= (:number win-tile-info) (+ (:number %) 2))))))))))
+         (boolean
+          (some (fn [start]
+                  (let [{:keys [type number]} (c.logic/tile-info start)]
+                    (and (= win-type type)
+                         (not= type c.schema/tile-type-jihai)
+                         (or (and (= win-number number) (< number 7))
+                             (and (= win-number (+ number 2)) (> number 1))))))
+                shuntsu)))))
 
 (mx/defn honitsu? :- :boolean
   "全体系列: 混一色
@@ -221,7 +222,8 @@
   [{:keys [_win-tile _pair kotsu shuntsu]} :- hand-composition]
   (let [shuntsu-freq (frequencies shuntsu)]
     (and (empty? kotsu)
-         (= (count (filter #(>= % 2) (vals shuntsu-freq))) 2))))
+         (= 4 (count shuntsu))
+         (every? even? (vals shuntsu-freq)))))
 
 (mx/defn sanshoku-doujun? :- :boolean
   "隣接系列: 三色同順"

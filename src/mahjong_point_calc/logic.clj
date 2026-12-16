@@ -52,22 +52,43 @@
          (sort-by #(let [info (tile-info %)]
                      [(type-order (:type info)) (:number info)])))))
 
+(defn- invalid-notation
+  [notation offset message]
+  (throw (ex-info (str message " (character " (inc offset) ")")
+                  {:notation notation :offset offset})))
+
 (mx/defn parse-tiles :- [:seqable c.schema/tile]
+  "Parse compact tile groups such as \"123m 456p 77z\". Whitespace may
+  separate groups. Malformed notation throws ExceptionInfo."
   [inpt :- :string]
   (loop [result []
-         nums []
-         inpt inpt]
-    (if inpt
-      (let [cur (first inpt)]
-        (if (#{\1 \2 \3 \4 \5 \6 \7 \8 \9} cur)
-          (recur result (conj nums cur) (next inpt))
-          (recur (->> nums
-                      (reduce (fn [acc val]
-                                (conj acc (keyword (str val cur))))
-                              result))
-                 []
-                 (next inpt))))
-      result)))
+         digits []
+         chars (seq inpt)
+         offset 0]
+    (if-let [cur (first chars)]
+      (cond
+        (#{\1 \2 \3 \4 \5 \6 \7 \8 \9} cur)
+        (recur result (conj digits cur) (next chars) (inc offset))
+
+        (#{\m \p \s \z} cur)
+        (do
+          (when (empty? digits)
+            (invalid-notation inpt offset "A suit must follow one or more tile numbers"))
+          (when (and (= cur \z) (some #{\8 \9} digits))
+            (invalid-notation inpt offset "Honor tiles must be numbered 1 through 7"))
+          (recur (into result (map #(keyword (str % cur))) digits)
+                 [] (next chars) (inc offset)))
+
+        (Character/isWhitespace (char cur))
+        (if (empty? digits)
+          (recur result [] (next chars) (inc offset))
+          (invalid-notation inpt offset "A suit must follow the tile numbers"))
+
+        :else
+        (invalid-notation inpt offset (str "Invalid tile notation: " (pr-str cur))))
+      (if (empty? digits)
+        result
+        (invalid-notation inpt offset "Missing suit after the tile numbers")))))
 
 (def tile-counts `[:tuple ~@(repeat 9 :int)])
 
@@ -86,46 +107,32 @@
         _ (range count)]
     (inx->tile i j)))
 
+(defn- meldable-suit?
+  "For each rank, consume triplets and carry its remaining tiles into sequences."
+  [counts]
+  (loop [counts counts
+         j 0]
+    (if (< j 7)
+      (let [n (get counts j)]
+        (when-not (neg? n)
+          (let [sequences (mod n 3)]
+            (recur (-> counts
+                       (update (inc j) - sequences)
+                       (update (+ j 2) - sequences))
+                   (inc j)))))
+      (every? #(and (not (neg? %)) (zero? (mod % 3)))
+              (subvec counts 7)))))
+
 (mx/defn get-available-pair :- [:seqable c.schema/tile]
   [tiles :- [:seqable c.schema/tile]]
-  (->> tiles
-       frequencies
-       (keep (fn [[k v]] (when (<= 2 v) k)))
-       (map (fn [candidate]
-              [candidate
-               (-> tiles
-                   tiles->matrix
-                   (update-in ((juxt :type :number) (tile-inxes candidate)) - 2)
-                   ;; m, p, sは刻子と順子を構成する
-                   ((fn [matrix]
-                      (->> (for [i (range 3) j (range 7)] [i j]) ; 8, 9, 10の順子は構成できない
-                           (reduce (fn [acc [i j]]
-                                     (let [cnt (get-in acc [i j])]
-                                       ;; まず対象の牌を0にする
-                                       ;; mod 3した数を次と次の次の牌から引く
-                                       ;; まず刻子を抜き出した後、順子を抜き出す操作に相当する
-                                       (-> acc
-                                           (assoc-in [i j] 0)
-                                           (update-in [i (inc j)] - (mod cnt 3))
-                                           (update-in [i (inc (inc j))] - (mod cnt 3)))))
-                                   matrix))))
-                   ;; m, p, sについて、8, 9の刻子を抜き出す
-                   ((fn [matrix]
-                      (->> (for [i (range 3) j (range 7 9)] [i j])
-                           (reduce (fn [acc [i j]]
-                                     (-> acc
-                                         (update-in [i j] mod 3)))
-                                   matrix))))
-                   ;; zは刻子のみ
-                   ((fn [matrix]
-                      (let [i 3]
-                        (->> (for [j (range 9)] [i j])
-                             (reduce (fn [acc [i j]]
-                                       (-> acc
-                                           (update-in [i j] mod 3)))
-                                     matrix))))))]))
-       (keep (fn [[pair matrix]]
-               (when (->> matrix (every? (partial every? zero?))) pair)))))
+  (let [matrix (tiles->matrix tiles)]
+    (for [[tile n] (frequencies tiles)
+          :when (>= n 2)
+          :let [{:keys [type number]} (tile-inxes tile)
+                remaining (update-in matrix [type number] - 2)]
+          :when (and (every? meldable-suit? (subvec remaining 0 3))
+                     (every? #(zero? (mod % 3)) (peek remaining)))]
+      tile)))
 
 (mx/defn get-available-shuntsu :- [:maybe [:seqable c.schema/tile]]
   [tiles :- [:seqable c.schema/tile]]
@@ -136,7 +143,7 @@
               (reduce (fn [[acc mat] [i j]]
                         (let [cnt (get-in mat [i j])]
                           [(cond-> acc
-                             (pos? cnt) (conj (inx->tile i j)))
+                             (pos? cnt) (into (repeat cnt (inx->tile i j))))
                            (cond-> mat
                              ;; まず対象の牌を0にする
                              ;; その数を次と次の次の牌から引く
@@ -157,6 +164,7 @@
        (mapcat (fn [[k n]] (repeat n k)))
        sort-tiles
        c.util/power-set
+       distinct
        (map (fn [candidate-lst]
               [candidate-lst
                (->> candidate-lst

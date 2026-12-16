@@ -8,12 +8,13 @@
 
 <h1>mahjong-point-calc</h1>
 
-A Clojure application for calculating Japanese Mahjong (Riichi Mahjong) hand scores. This tool analyzes hand compositions, detects yaku (winning patterns), and computes the corresponding point values.
+A Clojure toolkit for analyzing Japanese Mahjong (Riichi Mahjong) hands. It finds winning shapes and structural waits and provides predicates for individual yaku (winning patterns).
 
 ## Features
 
 - Hand parsing and tile representation
-- Complete yaku detection including:
+- Offline analysis of winning shapes and waits, including seven pairs and thirteen orphans
+- Individual yaku predicates including:
   - Basic patterns: Toitoi, Sanankou, Suuankou
   - Full-hand patterns: Tanyao, Pinfu, Honitsu, Chinitsu, Chanta, Junchan
   - Adjacent patterns: Iipeikou, Ryanpeikou, Sanshoku Doujun, Sanshoku Doukou, Ikkitsuukan
@@ -57,6 +58,31 @@ make native
 ```
 
 ## Usage
+
+Analyze a 14-tile hand to see every winning shape, or a 13-tile hand to see
+which tiles would complete it. The command prints EDN, a text format for
+Clojure data:
+
+```bash
+clojure -M -m mahjong-point-calc.mahjong-point-calc analyze 23m456p789s11122z
+# {:waits [:1m :4m]}
+
+java -jar target/mahjong-point-calc-standalone.jar analyze 1122m3344p5566s77z
+# {:shapes [{:type :chiitoitsu, :pairs [:1m :2m :3p :4p :5s :6s :7z]}]}
+```
+
+Use `m`, `p`, `s` for the numbered suits (1–9) and `z` for honors (1–7).
+Quote the whole hand if you include whitespace between groups. The analyzer
+rejects malformed notation, incorrect hand sizes, and more than four copies
+of a tile. A valid hand with no matching result returns an empty vector under
+`:waits` or `:shapes`.
+
+In Clojure, combine `mahjong-point-calc.logic/parse-tiles` with
+`mahjong-point-calc.analysis/winning-tiles` or `winning-shapes`. Standard
+shapes report their pair, triplet tiles, and sequence starts. Seven-pairs shapes
+report all seven pairs, and thirteen-orphans shapes report the duplicate tile.
+This is shape analysis only: it does not account for called melds or kans,
+red fives, other visible tiles, furiten, yaku eligibility, or point totals.
 
 Start the server:
 

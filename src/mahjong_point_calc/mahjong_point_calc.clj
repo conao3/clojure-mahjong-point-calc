@@ -3,6 +3,8 @@
   (:require
    [clojure.tools.logging :as log]
    [com.stuartsierra.component :as component]
+   [mahjong-point-calc.analysis :as analysis]
+   [mahjong-point-calc.logic :as logic]
    [mahjong-point-calc.system :as c.system]
    [mahjong-point-calc.logging :as c.logging]))
 
@@ -16,7 +18,7 @@
     (apply println args)))
 
 (defn cmd-serve
-  "Serve skkjure server"
+  "Start the Mahjong Point Calc server"
   [& _args]
   (let [system (-> (c.system/new-system)
                    component/start-system)]
@@ -28,6 +30,23 @@
     (loop [_ nil]
       (recur (Thread/sleep Long/MAX_VALUE)))))
 
+(defn cmd-analyze
+  "List winning shapes (14 tiles) or waiting tiles (13 tiles): analyze <tiles>"
+  [& args]
+  (try
+    (when-not (= 1 (count args))
+      (throw (ex-info "Usage: analyze <tiles>" {})))
+    (let [tiles (logic/parse-tiles (first args))
+          result (case (count tiles)
+                   13 {:waits (analysis/winning-tiles tiles)}
+                   14 {:shapes (analysis/winning-shapes tiles)}
+                   (throw (ex-info "Expected 13 or 14 tiles" {})))]
+      (prn result)
+      0)
+    (catch clojure.lang.ExceptionInfo e
+      (eprintln (.getMessage e))
+      2)))
+
 (defn cmd-help
   "Help"
   [& _args]
@@ -36,13 +55,16 @@
     (-> (format "  %s - %s" (name k) (:doc (meta v)))
         eprintln)))
 
-(def commands {:serve #'cmd-serve
+(def commands {:analyze #'cmd-analyze
+               :serve #'cmd-serve
                :help #'cmd-help})
 
 (defn -main [& args]
   (c.logging/init-logging)
   (if-let [command (get commands (keyword (first args)))]
-    (apply command args)
+    (let [status (apply command (rest args))]
+      (when (and (integer? status) (not (zero? status)))
+        (System/exit status)))
     (do
       (when (first args)
         (eprintln (format "`%s' is not a recognized command." (first args))))
