@@ -74,8 +74,8 @@ java -jar target/mahjong-point-calc-standalone.jar analyze 1122m3344p5566s77z
 Use `m`, `p`, `s` for the numbered suits (1–9) and `z` for honors (1–7).
 Quote the whole hand if you include whitespace between groups. The analyzer
 rejects malformed notation, incorrect hand sizes, and more than four copies
-of a tile. A valid hand with no matching result returns an empty vector under
-`:waits` or `:shapes`.
+of a tile. Invalid input and unknown commands exit with status 2. A valid hand
+with no matching result returns an empty vector under `:waits` or `:shapes`.
 
 In Clojure, combine `mahjong-point-calc.logic/parse-tiles` with
 `mahjong-point-calc.analysis/winning-tiles` or `winning-shapes`. Standard

@@ -261,11 +261,13 @@
            shuntsu-by-type))))
 
 (mx/defn shousuushii? :- :boolean
-  "字牌系列: 小四喜"
+  "字牌系列: 小四喜
+風牌の刻子が3つで、雀頭も風牌"
   [{:keys [_win-tile pair kotsu _shuntsu]} :- hand-composition]
   (let [wind-tiles #{:1z :2z :3z :4z}
-        wind-groups (filter wind-tiles (concat [pair] kotsu))]
-    (= (count wind-groups) 4)))
+        wind-kotsu (filter wind-tiles kotsu)]
+    (and (contains? wind-tiles pair)
+         (= (count wind-kotsu) 3))))
 
 (mx/defn daisuushii? :- :boolean
   "字牌系列: 大四喜"
@@ -275,11 +277,13 @@
     (= (count wind-kotsu) 4)))
 
 (mx/defn shousangen? :- :boolean
-  "字牌系列: 小三元"
+  "字牌系列: 小三元
+三元牌の刻子が2つで、雀頭も三元牌"
   [{:keys [_win-tile pair kotsu _shuntsu]} :- hand-composition]
   (let [dragon-tiles #{:5z :6z :7z}
-        dragon-groups (filter dragon-tiles (concat [pair] kotsu))]
-    (= (count dragon-groups) 3)))
+        dragon-kotsu (filter dragon-tiles kotsu)]
+    (and (contains? dragon-tiles pair)
+         (= (count dragon-kotsu) 2))))
 
 (mx/defn daisangen? :- :boolean
   "字牌系列: 大三元"

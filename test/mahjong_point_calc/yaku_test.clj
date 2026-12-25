@@ -270,3 +270,48 @@
   (let [composition {:win-tile :1m :pair :5p :kotsu [] :shuntsu [:1m :1m :1m :1m]}]
     (t/is (false? (c.yaku/toitoi? composition)))
     (t/is (true? (c.yaku/ryanpeikou? composition)))))
+
+(defn- subsets-of-size
+  [n coll]
+  (cond
+    (zero? n) [[]]
+    (empty? coll) []
+    :else (concat (map #(into [(first coll)] %) (subsets-of-size (dec n) (rest coll)))
+                  (subsets-of-size n (rest coll)))))
+
+(t/deftest honor-group-yaku-exhaustive-test
+  (let [honors [:1z :2z :3z :4z :5z :6z :7z]
+        winds #{:1z :2z :3z :4z}
+        dragons #{:5z :6z :7z}]
+    (doseq [honor-kotsu (mapcat #(subsets-of-size % honors) (range 5))
+            pair (cons :9m (remove (set honor-kotsu) honors))
+            :let [composition {:win-tile pair
+                               :pair pair
+                               :kotsu honor-kotsu
+                               :shuntsu (vec (take (- 4 (count honor-kotsu)) [:1m :2p :3s :4p]))}
+                  wind-kotsu (count (filter winds honor-kotsu))
+                  dragon-kotsu (count (filter dragons honor-kotsu))]]
+      (t/testing (pr-str composition)
+        (t/is (= (and (= 3 wind-kotsu) (contains? winds pair))
+                 (c.yaku/shousuushii? composition)))
+        (t/is (= (= 4 wind-kotsu)
+                 (c.yaku/daisuushii? composition)))
+        (t/is (= (and (= 2 dragon-kotsu) (contains? dragons pair))
+                 (c.yaku/shousangen? composition)))
+        (t/is (= (= 3 dragon-kotsu)
+                 (c.yaku/daisangen? composition)))))))
+
+(t/deftest pinfu-wait-exhaustive-test
+  (let [ryanmen-wins {1 #{1} 2 #{2 4} 3 #{3 5} 4 #{4 6} 5 #{5 7} 6 #{6 8} 7 #{9}}]
+    (doseq [suit ["m" "p" "s"]
+            [start wins] ryanmen-wins
+            win (range 1 10)
+            :let [start-tile (keyword (str start suit))
+                  win-tile (keyword (str win suit))]]
+      (t/is (= (contains? wins win)
+               (c.yaku/pinfu? {:win-tile win-tile
+                               :pair :4z
+                               :kotsu []
+                               :shuntsu (vec (repeat 4 start-tile))
+                               :yakuhai? #{:5z :6z :7z}}))
+            (str "sequence from " (name start-tile) ", win on " (name win-tile))))))

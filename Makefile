@@ -1,3 +1,5 @@
+JAR_SOURCES := $(shell find src resources -type f) build.clj deps.edn
+
 .PHONY: all
 all: native
 
@@ -29,7 +31,7 @@ fetch-lint-config:
 .PHONY: uber
 uber: target/mahjong-point-calc-standalone.jar
 
-target/mahjong-point-calc-standalone.jar:
+target/mahjong-point-calc-standalone.jar: $(JAR_SOURCES)
 	clojure -T:build uber
 
 .PHONY: native

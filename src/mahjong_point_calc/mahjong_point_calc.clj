@@ -59,13 +59,19 @@
                :serve #'cmd-serve
                :help #'cmd-help})
 
-(defn -main [& args]
-  (c.logging/init-logging)
+(defn run
+  "Run a CLI command and return its exit status."
+  [& args]
   (if-let [command (get commands (keyword (first args)))]
-    (let [status (apply command (rest args))]
-      (when (and (integer? status) (not (zero? status)))
-        (System/exit status)))
+    (or (apply command (rest args)) 0)
     (do
       (when (first args)
         (eprintln (format "`%s' is not a recognized command." (first args))))
-      (apply cmd-help args))))
+      (cmd-help)
+      (if (first args) 2 0))))
+
+(defn -main [& args]
+  (c.logging/init-logging)
+  (let [status (apply run args)]
+    (when-not (zero? status)
+      (System/exit status))))

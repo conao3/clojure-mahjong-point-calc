@@ -22,4 +22,5 @@ jobs:
           purge: true
           purge-prefixes: nix-${{ runner.os }}-
           purge-created: 0
+      - run: nix develop --command make lint
       - run: nix develop --command make test

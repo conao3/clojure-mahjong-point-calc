@@ -24,3 +24,17 @@
       (binding [*err* err]
         (t/is (= 2 (apply c.mahjong-point-calc/cmd-analyze args))))
       (t/is (str/includes? (str err) expected)))))
+
+(t/deftest run-status-test
+  (doseq [[args status expected-err] [[[] 0 "Available commands:"]
+                                      [["help"] 0 "Available commands:"]
+                                      [["analyze" "3m4"] 2 "Missing suit"]
+                                      [["bogus"] 2 "`bogus' is not a recognized command."]
+                                      [[""] 2 "`' is not a recognized command."]]]
+    (t/testing (pr-str args)
+      (let [err (java.io.StringWriter.)]
+        (binding [*err* err]
+          (t/is (= status (apply c.mahjong-point-calc/run args))))
+        (t/is (str/includes? (str err) expected-err)))))
+  (with-out-str
+    (t/is (= 0 (c.mahjong-point-calc/run "analyze" "23m456p789s11122z")))))
