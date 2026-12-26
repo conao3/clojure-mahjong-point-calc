@@ -55,13 +55,17 @@
 
 (mx/defn sanankou? :- :boolean
   "基本系列: 三暗刻
-3つ以上の刻子があること; 面前のみ"
+3つ以上の刻子があること
+Counts triplets only. The caller must verify concealment.
+Open triplets and triplets completed by ron do not count as concealed."
   [{:keys [_win-tile _pair kotsu _shuntsu]} :- hand-composition]
   (>= (count kotsu) 3))
 
 (mx/defn suuankou? :- :boolean
   "基本系列: 四暗刻
-4つ以上の刻子があること; 面前のみ"
+4つ以上の刻子があること
+Counts triplets only. The caller must verify concealment.
+Open triplets and triplets completed by ron do not count as concealed."
   [{:keys [_win-tile _pair kotsu _shuntsu]} :- hand-composition]
   (>= (count kotsu) 4))
 
@@ -120,14 +124,17 @@
 (mx/defn chanta? :- :boolean
   "全体系列: 全帯幺九"
   [{:keys [_win-tile pair kotsu shuntsu]} :- hand-composition]
-  (and (terminal-honor? pair)
+  (and (boolean (seq shuntsu))
+       (terminal-honor? pair)
+       (or (honor? pair) (boolean (some honor? kotsu)))
        (every? terminal-honor? kotsu)
        (every? #(some terminal-honor? (expand-shuntsu %)) shuntsu)))
 
 (mx/defn junchan? :- :boolean
   "全体系列: 純全帯么九"
   [{:keys [_win-tile pair kotsu shuntsu]} :- hand-composition]
-  (and (terminal? pair)
+  (and (boolean (seq shuntsu))
+       (terminal? pair)
        (every? terminal? kotsu)
        (every? #(some terminal? (expand-shuntsu %)) shuntsu)))
 

@@ -34,13 +34,20 @@
     {:type (-> (c.util/find-value tile-types :char t) :value)
      :number (-> (c.util/find-value number-types :char n) :value)}))
 
+(defn- compute-tile-inxes [tile]
+  (let [[n t] (name tile)]
+    {:type (-> (c.util/find-value-index tile-types :char t) first)
+     :number (-> (c.util/find-value-index number-types :char n) first)}))
+
+(def ^:private tile-indices
+  (let [tiles (rest c.schema/tile)]
+    (zipmap tiles (map compute-tile-inxes tiles))))
+
 (mx/defn tile-inxes :- [:map
                         [:type :int]
                         [:number :int]]
   [tile :- c.schema/tile]
-  (let [[n t] (name tile)]
-    {:type (-> (c.util/find-value-index tile-types :char t) first)
-     :number (-> (c.util/find-value-index number-types :char n) first)}))
+  (or (tile-indices tile) (compute-tile-inxes tile)))
 
 (mx/defn sort-tiles :- [:seqable c.schema/tile]
   [tiles :- [:seqable c.schema/tile]]
@@ -210,16 +217,13 @@
                  s)))))
 
 (mx/defn is-penchan :- [:maybe c.schema/tile]
+  "Legacy pair match. A match does not establish an edge wait.
+  Check the completed sequence for a 3 added to 12 or a 7 added to 89."
   [win-tile :- c.schema/tile
    pair-tile :- c.schema/tile]
   (when (= (-> win-tile tile-inxes (select-keys [:type :number]))
            (-> pair-tile tile-inxes (select-keys [:type :number])))
     pair-tile))
-
-;; (mx/defn get-all-available-mentsu :- [:seqable c.schema/tile]
-;;   [hand :- c.schema/hand
-;;    win-tile :- c.schema/tile]
-;;   nil)
 
 (defn calc []
   ;; 成立可能な全ての面子構成を列挙する

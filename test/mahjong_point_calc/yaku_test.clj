@@ -21,11 +21,11 @@
     (t/is (true? (c.yaku/sanankou? (assoc hand-composition :win-tile win-tile)))))
 
   (t/is (true? (c.yaku/sanankou? {:win-tile :7p
-                                  :pair :4s
-                                  :kotsu [:1m :4s :2z :8p]
+                                  :pair :7p
+                                  :kotsu [:1m :4s :2z]
                                   :shuntsu [:2m]})))
   (t/is (false? (c.yaku/sanankou? {:win-tile :7p
-                                   :pair :4s
+                                   :pair :7p
                                    :kotsu [:1m :4s]
                                    :shuntsu [:2m :5s]}))))
 (t/deftest suuankou?-test
@@ -37,7 +37,7 @@
     (t/is (true? (c.yaku/suuankou? (assoc hand-composition :win-tile win-tile)))))
 
   (t/is (true? (c.yaku/suuankou? {:win-tile :7p
-                                  :pair :4s
+                                  :pair :7p
                                   :kotsu [:1m :4s :2z :8p]
                                   :shuntsu []}))))
 (t/deftest tanyao?-test
@@ -103,6 +103,10 @@
                                   :kotsu [:3m :9m]
                                   :shuntsu [:4m :7m]}))))
 (t/deftest chanta?-test
+  (t/is (false? (c.yaku/chanta? {:win-tile :1m :pair :9p
+                                 :kotsu [:1s :9m] :shuntsu [:1m :7p]})))
+  (t/is (false? (c.yaku/chanta? {:win-tile :9p :pair :9p
+                                 :kotsu [:9m :1s :1z :5z] :shuntsu []})))
   (let [tiles (-> "123m789p999s11z666z" c.logic/parse-tiles)
         win-tile :6z
         hand-composition {:pair :1z :kotsu [:9s :6z] :shuntsu [:1m :7p]}]
@@ -154,6 +158,8 @@
                                      :shuntsu [:1m :4m :7m]}))))
 
 (t/deftest junchan?-test
+  (t/is (false? (c.yaku/junchan? {:win-tile :9p :pair :9p
+                                  :kotsu [:9m :1p :1s :9s] :shuntsu []})))
   (t/is (true? (c.yaku/junchan? {:win-tile :1m
                                  :pair :9p
                                  :kotsu [:1s :9m]
