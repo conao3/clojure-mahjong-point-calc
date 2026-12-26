@@ -22,8 +22,6 @@
       perSystem =
         { pkgs, config, ... }:
         {
-          packages.default = pkgs.hello;
-
           devShells.default = pkgs.mkShell {
             packages = with pkgs; [
               graalvmPackages.graalvm-ce
