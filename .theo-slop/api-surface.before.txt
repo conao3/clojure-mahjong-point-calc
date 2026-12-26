@@ -1,0 +1,93 @@
+[mahjong-point-calc.analysis]
+winning-shapes ([tiles])
+winning-tiles ([tiles])
+[mahjong-point-calc.core]
+[mahjong-point-calc.logging]
+init-logging ([])
+[mahjong-point-calc.logic]
+calc ([])
+get-available-kotsu ([tiles])
+get-available-pair ([tiles])
+get-available-shuntsu ([tiles])
+hand-composition ([tiles])
+inx->tile ([t n])
+is-kanchan ([win-tile shuntsu-start-tiles])
+is-penchan ([win-tile pair-tile])
+matrix->tiles ([matrix])
+number-types
+parse-tiles ([inpt])
+sort-tiles ([tiles])
+tile-counts
+tile-info ([tile])
+tile-inxes ([tile])
+tile-types
+tiles->matrix ([tiles])
+[mahjong-point-calc.mahjong-point-calc]
+-main ([& args])
+add ([a b])
+cmd-analyze ([& args])
+cmd-help ([& _args])
+cmd-serve ([& _args])
+commands
+eprintln ([& args])
+run ([& args])
+[mahjong-point-calc.schema]
+hand-tiles
+meld-tiles
+meld-type
+meld-type-kantsu
+meld-type-kotsu
+meld-type-shuntsu
+pair-tiles
+tile
+tile-type
+tile-type-jihai
+tile-type-manzu
+tile-type-pinzu
+tile-type-souzu
+win-hand
+[mahjong-point-calc.system]
+new-system ([])
+[mahjong-point-calc.system.config]
+->Config ([config])
+map->Config ([m__7999__auto__])
+[mahjong-point-calc.system.handler]
+->Handler ([handler])
+handler ([_req])
+map->Handler ([m__7999__auto__])
+[mahjong-point-calc.system.server]
+->Server ([config handler server server-stop-fn])
+map->Server ([m__7999__auto__])
+[mahjong-point-calc.util]
+any?
+find-value ([coll access-fn value])
+find-value-index ([coll access-fn value])
+lpartial ([f & args])
+power-set ([coll])
+[mahjong-point-calc.yaku]
+chanta? ([{:keys [_win-tile pair kotsu shuntsu]}])
+chinitsu? ([{:keys [_win-tile pair kotsu shuntsu]}])
+chinroutou? ([{:keys [_win-tile pair kotsu shuntsu]}])
+chuurenpoutou? ([composition])
+daisangen? ([{:keys [_win-tile _pair kotsu _shuntsu]}])
+daisuushii? ([{:keys [_win-tile _pair kotsu _shuntsu]}])
+expand-shuntsu ([tile])
+hand-composition
+honitsu? ([{:keys [_win-tile pair kotsu shuntsu]}])
+honroutou? ([{:keys [_win-tile pair kotsu shuntsu]}])
+iipeikou? ([{:keys [_win-tile _pair _kotsu shuntsu]}])
+ikkitsuukan? ([{:keys [_win-tile _pair _kotsu shuntsu]}])
+junchan? ([{:keys [_win-tile pair kotsu shuntsu]}])
+junsei-chuurenpoutou? ([{:keys [win-tile], :as composition}])
+pinfu? ([{:keys [win-tile pair kotsu shuntsu yakuhai?]}])
+ryanpeikou? ([{:keys [_win-tile _pair kotsu shuntsu]}])
+ryuuiisou? ([composition])
+sanankou? ([{:keys [_win-tile _pair kotsu _shuntsu]}])
+sanshoku-doujun? ([{:keys [_win-tile _pair _kotsu shuntsu]}])
+sanshoku-doukou? ([{:keys [_win-tile _pair kotsu _shuntsu]}])
+shousangen? ([{:keys [_win-tile pair kotsu _shuntsu]}])
+shousuushii? ([{:keys [_win-tile pair kotsu _shuntsu]}])
+suuankou? ([{:keys [_win-tile _pair kotsu _shuntsu]}])
+tanyao? ([{:keys [_win-tile pair kotsu shuntsu]}])
+toitoi? ([{:keys [_win-tile _pair kotsu shuntsu]}])
+tsuuiisou? ([{:keys [_win-tile pair kotsu shuntsu]}])

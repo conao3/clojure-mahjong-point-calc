@@ -1,0 +1,39 @@
+{
+  "base": "40290f401aa8d13911de610d0999be0e60e96737",
+  "environment": "Codex Cloud, OpenJDK 21.0.13, CLI 1.12.0.1530, Clojure 1.12.8, Kaocha 1.91.1392, -Xmx512m",
+  "command": "make test",
+  "method": "Sequential fresh JVMs after dependency preparation. Python perf_counter_ns around each process including startup. Run 3 overlaps API inspection.",
+  "runs": 10,
+  "tests_per_run": 52,
+  "assertions_per_run": 2360,
+  "failures": 0,
+  "observed_flakes": 0,
+  "exit_codes": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+  ],
+  "wall_ns": [
+    14543065510,
+    14961392760,
+    20894091928,
+    13574498399,
+    15037662371,
+    12388049762,
+    13526376046,
+    11538243631,
+    12954383266,
+    11765013555
+  ],
+  "median_ns": 13550437222.5,
+  "mean_ns": 14118277722.8,
+  "min_ns": 11538243631,
+  "max_ns": 20894091928
+}
